@@ -76,8 +76,10 @@
             cvmfsexec_path: "{{ cwic_ls6_cvmfsexec_path }}"
             cvmfsexec_local_options: []
             cvmfsexec_files: "{{ cwic_ls6_cvmfsexec_files }}"
+          when: not ansible_check_mode
         - name: Make the shared cvmfsexec group-readable
           ansible.builtin.file:
             path: "{{ cwic_ls6_cvmfsexec_path }}"
             group: "{{ cwic_ls6_shared_group }}"
             mode: "0750"
+          when: not ansible_check_mode
