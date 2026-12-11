@@ -36,14 +36,23 @@
     - role: galaxyproject.general.cron
       tags: cleanup
   post_tasks:
+    - name: Keep the Pulsar tree private to its owner
+      ansible.builtin.file:
+        path: "{{ pulsar_root }}"
+        state: directory
+        mode: "0700"
+      tags: always
     - name: Shared Pulsar and cvmfsexec for per-user Tapis jobs
       tags: tapis
       block:
         - name: Allow group traversal to the Tapis shared root
           ansible.builtin.file:
-            path: "{{ cwic_ls6_shared_root | dirname }}"
+            path: "{{ item }}"
             state: directory
             mode: g+x
+          loop:
+            - "{{ cwic_ls6_shared_root | dirname | dirname }}"
+            - "{{ cwic_ls6_shared_root | dirname }}"
         - name: Create Tapis shared directories
           ansible.builtin.file:
             path: "{{ item }}"

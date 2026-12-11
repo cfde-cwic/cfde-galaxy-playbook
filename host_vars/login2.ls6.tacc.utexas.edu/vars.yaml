@@ -38,7 +38,7 @@ miniconda_conda_environments:
   __python@3.13:
     packages:
       - python=3.13
-  /work/10611/cfdecloud/galaxy-pulsar/python-3.14:
+  /work/10611/cfdecloud/ls6/galaxy-pulsar/python-3.14:
     packages:
       - python=3.14
 #  __curl@8.11:
