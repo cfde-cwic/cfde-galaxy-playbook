@@ -107,7 +107,7 @@ pulsar_amqp_server: galaxy.cfdeworkspace.org
 pulsar_amqp_vhost: /prod_pulsar
 pulsar_message_queue_url: "amqp://{{ pulsar_amqp_credentials }}@{{ pulsar_amqp_server }}:5671/{{ pulsar_amqp_vhost }}?ssl=1"
 
-cwic_ls6_shared_root: /work/10611/cfdecloud/ls6/galaxy-pulsar
+cwic_ls6_shared_root: /work/10611/cfdecloud/galaxy-pulsar
 cwic_ls6_pulsar_version: "0.16.4"
 cwic_ls6_pulsar_venv: "{{ cwic_ls6_shared_root }}/venv-{{ cwic_ls6_pulsar_version }}"
 cwic_ls6_cvmfsexec_path: "{{ cwic_ls6_shared_root }}/bin/cvmfsexec"

@@ -41,12 +41,9 @@
       block:
         - name: Allow group traversal to the Tapis shared root
           ansible.builtin.file:
-            path: "{{ item }}"
+            path: "{{ cwic_ls6_shared_root | dirname }}"
             state: directory
             mode: g+x
-          loop:
-            - "{{ cwic_ls6_shared_root | dirname | dirname }}"
-            - "{{ cwic_ls6_shared_root | dirname }}"
         - name: Create Tapis shared directories
           ansible.builtin.file:
             path: "{{ item }}"
