@@ -70,6 +70,7 @@ pulsar_supervisor_env:
 
 galaxy_user: cfdecloud
 pulsar_privsep_user: "{{ galaxy_user }}"
+pulsar_dir_mode: "0700"
 pip_virtualenv_command: "{{ miniconda_prefix }}/envs/__python@3.13/bin/python3 -m venv"
 pip_extra_args: "--index-url https://wheels.galaxyproject.org/ --extra-index-url https://pypi.org/simple"
 

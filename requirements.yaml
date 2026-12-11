@@ -20,7 +20,9 @@ roles:
   - name: galaxyproject.postgresql_objects
     version: 1.2.1
   - name: galaxyproject.pulsar
-    version: 1.0.11
+    # pulsar-dir-mode branch; update when a version is released
+    src: https://github.com/galaxyproject/ansible-pulsar
+    version: pulsar-dir-mode
   - name: galaxyproject.slurm
     version: 1.0.5
   - name: galaxyproject.rabbitmq
