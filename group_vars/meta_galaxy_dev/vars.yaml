@@ -17,8 +17,14 @@ galaxy_local_root: /srv/galaxy/dev
 galaxy_shared_root: "{{ corral_root }}/galaxy/dev"
 
 galaxy_repo: https://github.com/cfde-cwic/galaxy.git
-galaxy_commit_id: cfde_26.1
-galaxy_job_execution_version: "26.1.1"
+galaxy_commit_id: cfde_26.2_tapis
+galaxy_job_execution_version: "26.1.2"
+
+galaxy_tapis_enabled: true
+galaxy_tapis_exec_system_id: cwic-ls6-dev
+galaxy_tapis_app_id: cwic-galaxy-runner
+galaxy_tapis_app_version: "1.0"
+galaxy_tapis_allocation: MCB25014
 
 #galaxy_local_tools_dir: "{{ galaxy_local_ro_root }}/local_tools"
 #galaxy_local_tools:

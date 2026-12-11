@@ -34,6 +34,19 @@ runners:
     #amqp_consumer_timeout: 2.0
     #amqp_publish_retry: true
     #amqp_publish_retry_max_retries: 60
+{% if galaxy_tapis_enabled | default(false) %}
+  pulsar_tapis:
+    load: galaxy.jobs.runners.pulsar_tapis:PulsarTapisJobRunner
+    tapis_base_url: https://cfde.tapis.io
+    tapis_tenant: cfde
+    token_source: oidc
+    oidc_provider: tapis
+    exec_system_id: {{ galaxy_tapis_exec_system_id }}
+    generic_app_id: {{ galaxy_tapis_app_id }}
+    generic_app_version: "{{ galaxy_tapis_app_version }}"
+    pulsar_venv: {{ cwic_ls6_pulsar_venv }}
+    jobs_subdir: {{ cwic_ls6_scratch_subdir }}/jobs/{{ galaxy_instance_codename }}
+{% endif %}
 
 handling:
   assign:
@@ -67,3 +80,8 @@ limits:
   - type: environment_total_concurrent_jobs
     id: ls6
     value: 80
+{% if galaxy_tapis_enabled | default(false) %}
+  - type: environment_total_concurrent_jobs
+    id: tapis_ls6
+    value: 20
+{% endif %}

@@ -35,3 +35,49 @@
       tags: supervisor
     - role: galaxyproject.general.cron
       tags: cleanup
+  post_tasks:
+    - name: Shared Pulsar and cvmfsexec for per-user Tapis jobs
+      tags: tapis
+      block:
+        - name: Allow group traversal to the Tapis shared root
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: directory
+            mode: g+x
+          loop:
+            - "{{ cwic_ls6_shared_root | dirname | dirname }}"
+            - "{{ cwic_ls6_shared_root | dirname }}"
+        - name: Create Tapis shared directories
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: directory
+            group: "{{ cwic_ls6_shared_group }}"
+            mode: "02750"
+          loop:
+            - "{{ cwic_ls6_shared_root }}"
+            - "{{ cwic_ls6_shared_root }}/bin"
+            - "{{ cwic_ls6_shared_root }}/apps"
+        - name: Make the Tapis shared Python group-readable
+          ansible.builtin.file:
+            path: "{{ cwic_ls6_python_prefix }}"
+            group: "{{ cwic_ls6_shared_group }}"
+            mode: g+rX,o-rwx
+            recurse: true
+        - name: Install Pulsar into the Tapis shared venv
+          ansible.builtin.pip:
+            name: "{{ cwic_ls6_pulsar_packages }}"
+            virtualenv: "{{ cwic_ls6_pulsar_venv }}"
+            virtualenv_command: "{{ cwic_ls6_python }} -m venv"
+            umask: "0027"
+        - name: Build the shared cvmfsexec
+          ansible.builtin.include_role:
+            name: galaxyproject.cvmfsexec
+          vars:
+            cvmfsexec_path: "{{ cwic_ls6_cvmfsexec_path }}"
+            cvmfsexec_local_options: []
+            cvmfsexec_files: "{{ cwic_ls6_cvmfsexec_files }}"
+        - name: Make the shared cvmfsexec group-readable
+          ansible.builtin.file:
+            path: "{{ cwic_ls6_cvmfsexec_path }}"
+            group: "{{ cwic_ls6_shared_group }}"
+            mode: "0750"

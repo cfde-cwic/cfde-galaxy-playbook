@@ -38,6 +38,9 @@ miniconda_conda_environments:
   __python@3.13:
     packages:
       - python=3.13
+  /work/10611/cfdecloud/ls6/galaxy-pulsar/python-3.14:
+    packages:
+      - python=3.14
 #  __curl@8.11:
 #    packages:
 #      - curl=8.11
@@ -132,7 +135,7 @@ pulsar_yaml_config:
 cvmfsexec_source: none
 cvmfsexec_url: https://github.com/natefoo/cvmfsexec/archive/refs/heads/untar-no-preserve-times.tar.gz
 
-cvmfsexec_files:
+_cvmfsexec_galaxyproject_files:
   - src: files/pulsar/galaxyproject.org.pub
     dest: /etc/cvmfs/keys/galaxyproject.org/galaxyproject.org.pub
   - src: files/pulsar/data.galaxyproject.org.pub
@@ -141,6 +144,18 @@ cvmfsexec_files:
       CVMFS_SERVER_URL='http://cvmfs1-tacc0.galaxyproject.org/cvmfs/@fqrn@;http://cvmfs1-iu0.galaxyproject.org/cvmfs/@fqrn@;http://cvmfs1-psu0.galaxyproject.org/cvmfs/@fqrn@'
       CVMFS_KEYS_DIR=/etc/cvmfs/keys/galaxyproject.org
     dest: /etc/cvmfs/domain.d/galaxyproject.org.conf
+
+cvmfsexec_files: "{{ _cvmfsexec_galaxyproject_files }}"
+
+cwic_ls6_cvmfsexec_files: "{{ _cvmfsexec_galaxyproject_files + [_cwic_ls6_cvmfsexec_default_local] }}"
+_cwic_ls6_cvmfsexec_default_local:
+  dest: /etc/cvmfs/default.local
+  content: |
+    CVMFS_ALIEN_CACHE=$SCRATCH/{{ cwic_ls6_scratch_subdir }}/cvmfs_cache
+    CVMFS_QUOTA_LIMIT=-1
+    CVMFS_SHARED_CACHE=no
+    CVMFS_CLAIM_OWNERSHIP=yes
+    CVMFS_HTTP_PROXY=DIRECT
 
 cvmfsexec_local_options:
   - key: CVMFS_ALIEN_CACHE
@@ -153,3 +168,13 @@ cvmfsexec_local_options:
     value: "yes"
   - key: CVMFS_HTTP_PROXY
     value: "DIRECT"
+
+cwic_ls6_python_prefix: "{{ cwic_ls6_shared_root }}/python-3.14"
+cwic_ls6_python: "{{ cwic_ls6_python_prefix }}/bin/python3"
+
+cwic_ls6_pulsar_packages:
+  - "pulsar-app=={{ cwic_ls6_pulsar_version }}"
+  - "galaxy-util=={{ cwic_ls6_galaxy_lib_version }}"
+  - "galaxy-tool-util=={{ cwic_ls6_galaxy_lib_version }}"
+  - "galaxy-job-metrics=={{ cwic_ls6_galaxy_lib_version }}"
+  - "galaxy-objectstore=={{ cwic_ls6_galaxy_lib_version }}"

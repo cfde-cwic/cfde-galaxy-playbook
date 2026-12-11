@@ -180,6 +180,70 @@ destinations:
       accept:
       - pulsar
       - ls6
+{% if galaxy_tapis_enabled | default(false) %}
+
+  tapis_ls6:
+    runner: pulsar_tapis
+    min_accepted_cores: 1
+    min_accepted_mem: 0
+    context:
+      tapis_max_minutes: 1440
+    params:
+      tmp_dir: true
+      outputs_to_working_directory: false
+      tapis_job_params:
+        execSystemLogicalQueue: vm-small
+        schedulerOptions: "-A {{ galaxy_tapis_allocation }}"
+        nodeCount: 1
+        coresPerNode: "{int(cores if force_cores else 16)}"
+        maxMinutes: "{tapis_max_minutes}"
+      singularity_enabled: true
+      singularity_volumes: "{{ galaxy_job_conf_singularity_volumes.tapis | join(',') }}"
+      singularity_no_mount: null
+      singularity_cmd: $CVMFSEXEC_PATH -N data.galaxyproject.org singularity.galaxyproject.org -- apptainer
+      container_resolvers:
+      - type: explicit_singularity
+      - type: cached_mulled_singularity
+        cache_directory: /cvmfs/singularity.galaxyproject.org/all
+        cache_directory_cacher_type: dir_mtime
+      - type: mulled_singularity
+      require_container: true
+    rules:
+    - if: mem >= 32 or cores >= 16
+      params:
+        tapis_job_params:
+          execSystemLogicalQueue: normal
+          schedulerOptions: "-A {{ galaxy_tapis_allocation }}"
+          nodeCount: 1
+          coresPerNode: "{int(cores if force_cores else 128)}"
+          maxMinutes: "{tapis_max_minutes}"
+    env:
+    - name: CWIC_SHARED
+      value: {{ cwic_ls6_shared_root }}
+    - name: APPTAINER_CACHEDIR
+      value: $SCRATCH/{{ cwic_ls6_scratch_subdir }}/apptainer_cache
+    - name: APPTAINER_PYTHREADS
+      value: "9"
+    - execute: mkdir -p "$SCRATCH/{{ cwic_ls6_scratch_subdir }}/cvmfs_cache"
+    # LS6 /scratch doesn't support cross-dir hard links
+    - execute: CVMFSEXEC_DIR=$(mktemp -dt cvmfsexec-XXXXXX)
+    - name: CVMFSEXEC_PATH
+      value: $CVMFSEXEC_DIR/cvmfsexec
+    - execute: cp "$CWIC_SHARED/bin/cvmfsexec" "$CVMFSEXEC_PATH"
+    - execute: '[ "$SLURM_JOB_PARTITION" = "normal" ] && export GALAXY_MEMORY_MB=253952 || export GALAXY_MEMORY_MB=28672'
+    - name: TRINITY_SCRATCH_DIR
+      value: /tmp
+    - name: SINGULARITYENV_TRINITY_SCRATCH_DIR
+      value: $TRINITY_SCRATCH_DIR
+    scheduling:
+      require:
+      - tapis
+      accept:
+      - pulsar
+      - singularity
+      - docker
+      - cvmfs
+{% endif %}
 
 tools:
 
@@ -305,3 +369,12 @@ tools:
   toolshed.g2.bx.psu.edu/repos/bgruening/sklearn_searchcv/sklearn_searchcv/.*:
     cores: 4
     mem: 12
+{% if galaxy_tapis_enabled | default(false) %}
+
+roles:
+
+  tapis_testers:
+    scheduling:
+      prefer:
+      - tapis
+{% endif %}
