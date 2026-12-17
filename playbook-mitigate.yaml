@@ -1,0 +1,7 @@
+---
+# Kernel vulnerability mitigations (see roles/mitigate/defaults/main.yaml)
+
+- name: Mitigations
+  hosts: all:!pulsar_servers
+  roles:
+    - role: mitigate

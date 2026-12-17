@@ -16,6 +16,9 @@ galaxy: sudo
 galaxy-config: sudo
 	ansible-playbook -i inventory/cfde.yaml playbook-galaxy-config.yaml --limit=$(HOSTNAME) $(ARGS)
 
+mitigate: sudo
+	ansible-playbook -i inventory/cfde.yaml playbook-mitigate.yaml --limit=$(HOSTNAME) $(ARGS)
+
 pulsar:
 	ansible-playbook -i inventory/cfde.yaml playbook-pulsar.yaml $(ARGS)
 
